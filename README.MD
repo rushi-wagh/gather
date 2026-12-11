@@ -78,4 +78,11 @@ I used GitHub Copilot in VS Code (Copilot SDK) during this assessment. I asked i
 
 AI assistance accelerated test-case drafting and implementation iteration, but it does not replace checking behavior or configuration. The work was validated with focused tests, and the database integration suite must only run against an isolated test database. I will review and understand each change before submission and be prepared to explain the design and AI contributions.
 
-The assessment also requires an unedited transcript of every AI session under `prompts/`. A full transcript export is not included in this repository yet; add the original Copilot session export before submission rather than using a summary.
+## AI session history
+
+The `prompts/` directory contains the persisted Copilot SDK `events.jsonl` history for both assessment sessions:
+
+- `pasted-text-analysis.jsonl` — initial assessment and repository analysis.
+- `event-ticket-booking-tdd-analysis.jsonl` — implementation, testing, and submission work.
+
+These are raw JSONL session-event logs, including recorded conversation and tool activity; they are not summaries. Local filesystem paths and Gmail addresses were redacted for privacy, as permitted by the assessment instructions. No other history content was intentionally edited. The logs were copied from the local Copilot session store because no dedicated full-transcript export tool was available.
