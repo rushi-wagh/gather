@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createEvent } from "../src/services/event.service.js";
+import {
+  createEvent,
+  createEventService,
+} from "../src/services/event.service.js";
 
 test("rejects an event code that is already in use", async () => {
   const event = { eventCode: "KDD-001", name: "Test concert" };
@@ -31,4 +34,31 @@ test("creates an event when its code is available", async () => {
   };
 
   assert.deepEqual(await createEvent(event, eventRepository), savedEvent);
+});
+
+test("validates complete event details before writing", async () => {
+  let createCalled = false;
+  const eventService = createEventService({
+    existsByEventCode: async () => false,
+    create: async () => {
+      createCalled = true;
+    },
+  });
+
+  await assert.rejects(eventService.create({
+    eventCode: "KDD-003",
+    name: "Incomplete event",
+  }), { statusCode: 400 });
+  assert.equal(createCalled, false);
+});
+
+test("rejects inverted event search ranges", async () => {
+  const eventService = createEventService({
+    search: async () => [],
+  });
+
+  await assert.rejects(
+    eventService.search({ minPrice: "50", maxPrice: "10" }),
+    { statusCode: 400 },
+  );
 });
