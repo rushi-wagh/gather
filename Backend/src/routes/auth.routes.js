@@ -1,10 +1,9 @@
 import express from "express";
+import { register, login } from "../controllers/auth.controller.js";
 
-export const createAuthRouter = ({ authController, asyncRoute }) => {
-  const router = express.Router();
+const router = express.Router();
 
-  router.post("/register", asyncRoute(authController.register));
-  router.post("/login", asyncRoute(authController.login));
+router.post("/register", register);
+router.post("/login", login);
 
-  return router;
-};
+export default router;

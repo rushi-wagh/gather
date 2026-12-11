@@ -22,3 +22,17 @@ export const createAuthMiddleware = (jwtSecret) => {
     }
   };
 };
+
+export const isLoggedIn = createAuthMiddleware(process.env.JWT_SECRET);
+
+export const isAllowed = (...allowedRoles) => {
+  const normalizedRoles = new Set(allowedRoles.map((role) => role.toLowerCase()));
+
+  return (req, res, next) => {
+    const role = req.auth?.role;
+    if (typeof role !== "string" || !normalizedRoles.has(role.toLowerCase())) {
+      return res.status(403).json({ message: "Admin access required" });
+    }
+    return next();
+  };
+};

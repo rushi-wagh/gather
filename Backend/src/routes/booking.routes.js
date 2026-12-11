@@ -1,15 +1,11 @@
 import express from "express";
+import { cancelBooking, listMyBookings } from "../controllers/booking.controller.js";
+import { isLoggedIn } from "../middleware/auth.middleware.js";
 
-export const createBookingRouter = ({
-  bookingController,
-  authenticateToken,
-  asyncRoute,
-}) => {
-  const router = express.Router();
-  router.use(authenticateToken);
+const router = express.Router();
+router.use(isLoggedIn);
 
-  router.get("/me", asyncRoute(bookingController.listMine));
-  router.post("/:id/cancel", asyncRoute(bookingController.cancel));
+router.get("/me", listMyBookings);
+router.post("/:id/cancel", cancelBooking);
 
-  return router;
-};
+export default router;

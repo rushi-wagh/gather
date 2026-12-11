@@ -1,40 +1,46 @@
-export const createEventController = ({ eventService, bookingService }) => ({
-  list: async (_req, res) => {
-    const events = await eventService.listUpcoming();
-    res.status(200).json({ events });
-  },
+import { eventService, bookingService } from "../services/api-services.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { ApiError } from "../utils/ApiError.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
 
-  search: async (req, res) => {
-    const events = await eventService.search(req.query);
-    res.status(200).json({ events });
-  },
+export const listEvents = asyncHandler(async (_req, res) => {
+  const events = await eventService.listUpcoming();
+  return new ApiResponse(200, "Events fetched successfully", { events }).send(res);
+});
 
-  create: async (req, res) => {
-    const event = await eventService.create(req.body);
-    res.status(201).json({ event });
-  },
+export const searchEvents = asyncHandler(async (req, res) => {
+  const events = await eventService.search(req.query);
+  return new ApiResponse(200, "Events fetched successfully", { events }).send(res);
+});
 
-  update: async (req, res) => {
-    const event = await eventService.update(req.params.id, req.body);
-    res.status(200).json({ event });
-  },
+export const createEvent = asyncHandler(async (req, res) => {
+  const event = await eventService.create(req.body);
+  return new ApiResponse(201, "Event created successfully", { event }).send(res);
+});
 
-  delete: async (req, res) => {
-    await eventService.delete(req.params.id);
-    res.status(200).json({ message: "Event deleted" });
-  },
+export const updateEvent = asyncHandler(async (req, res) => {
+  const event = await eventService.update(req.params.id, req.body);
+  return new ApiResponse(200, "Event updated successfully", { event }).send(res);
+});
 
-  addSeats: async (req, res) => {
-    const event = await eventService.addSeats(req.params.id, req.body?.seats);
-    res.status(200).json({ event });
-  },
+export const deleteEvent = asyncHandler(async (req, res) => {
+  await eventService.delete(req.params.id);
+  return new ApiResponse(200, "Event deleted", { message: "Event deleted" }).send(res);
+});
 
-  book: async (req, res) => {
-    const booking = await bookingService.create({
-      eventId: req.params.id,
-      userId: req.auth.sub,
-      tickets: req.body?.tickets,
-    });
-    res.status(201).json({ booking });
-  },
+export const addEventSeats = asyncHandler(async (req, res) => {
+  const event = await eventService.addSeats(req.params.id, req.body?.seats);
+  return new ApiResponse(200, "Seats added successfully", { event }).send(res);
+});
+
+export const bookEvent = asyncHandler(async (req, res) => {
+  if (!req.auth?.sub) {
+    throw new ApiError(401, "User is required");
+  }
+  const booking = await bookingService.create({
+    eventId: req.params.id,
+    userId: req.auth.sub,
+    tickets: req.body?.tickets,
+  });
+  return new ApiResponse(201, "Booking created successfully", { booking }).send(res);
 });
