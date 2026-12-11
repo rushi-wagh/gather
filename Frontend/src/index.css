@@ -129,6 +129,12 @@ button {
   cursor: pointer;
 }
 
+.sign-in-link:disabled,
+.mobile-auth-link:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .mobile-auth-link {
   min-height: 2.9rem;
   border-radius: 0.8rem;

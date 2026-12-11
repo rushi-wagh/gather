@@ -2,10 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from './Icon.jsx'
 
-const SiteHeader = ({ isSessionLoading, onOpenAuth, user }) => {
+const SiteHeader = ({ isLoggingOut, isSessionLoading, onLogout, onOpenAuth, user }) => {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const closeMenu = () => setMenuOpen(false)
+  const handleLogout = async () => {
+    closeMenu()
+    await onLogout()
+  }
 
   return (
     <header className="site-header sticky top-0 z-30">
@@ -18,7 +22,7 @@ const SiteHeader = ({ isSessionLoading, onOpenAuth, user }) => {
           <span>gather<span className="brand-period">.</span></span>
         </Link>
 
-        <div className="hidden items-center gap-4 md:flex lg:gap-9">
+        <div className="hidden items-center gap-4 lg:flex lg:gap-9">
           <Link className="nav-link" to="/#events">Explore events</Link>
           <Link className="nav-link" to="/#how-it-works">How it works</Link>
           <Link className="nav-link" to="/#about">Our story</Link>
@@ -26,9 +30,14 @@ const SiteHeader = ({ isSessionLoading, onOpenAuth, user }) => {
           {user?.role === 'admin' && <Link className="nav-link" to="/admin">Admin tools</Link>}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           {user ? (
-            <span className="signed-in-label">Hi, {user.name}</span>
+            <>
+              <span className="signed-in-label">Hi, {user.name}</span>
+              <button className="sign-in-link" disabled={isLoggingOut} onClick={handleLogout} type="button">
+                {isLoggingOut ? 'Signing out…' : 'Sign out'}
+              </button>
+            </>
           ) : isSessionLoading ? (
             <span className="signed-in-label">Checking sign-in…</span>
           ) : (
@@ -42,7 +51,7 @@ const SiteHeader = ({ isSessionLoading, onOpenAuth, user }) => {
         <button
           aria-expanded={menuOpen}
           aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="mobile-menu-button glass-panel inline-flex h-11 w-11 items-center justify-center rounded-full md:hidden"
+          className="mobile-menu-button glass-panel inline-flex h-11 w-11 items-center justify-center rounded-full lg:hidden"
           onClick={() => setMenuOpen((open) => !open)}
           type="button"
         >
@@ -50,7 +59,7 @@ const SiteHeader = ({ isSessionLoading, onOpenAuth, user }) => {
         </button>
       </nav>
       {menuOpen && (
-        <div className="mobile-menu glass-panel md:hidden">
+        <div className="mobile-menu glass-panel lg:hidden">
           <Link to="/#events" onClick={closeMenu}>Explore events</Link>
           <Link to="/#how-it-works" onClick={closeMenu}>How it works</Link>
           <Link to="/#about" onClick={closeMenu}>Our story</Link>
@@ -59,6 +68,11 @@ const SiteHeader = ({ isSessionLoading, onOpenAuth, user }) => {
           {!user && !isSessionLoading && (
             <button className="mobile-auth-link" onClick={() => { closeMenu(); onOpenAuth() }} type="button">
               Sign in or create an account
+            </button>
+          )}
+          {user && (
+            <button className="mobile-auth-link" disabled={isLoggingOut} onClick={handleLogout} type="button">
+              {isLoggingOut ? 'Signing out…' : 'Sign out'}
             </button>
           )}
         </div>

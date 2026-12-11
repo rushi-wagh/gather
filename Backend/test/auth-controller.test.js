@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 process.env.JWT_SECRET = "test-only-auth-controller-secret-with-32-bytes";
-const { createLoginController } = await import("../src/controllers/auth.controller.js");
+const { createLoginController, logout } = await import("../src/controllers/auth.controller.js");
 
 test("sets the login JWT in an HttpOnly cookie without returning it in JSON", async () => {
   const cookieCalls = [];
@@ -45,6 +45,42 @@ test("sets the login JWT in an HttpOnly cookie without returning it in JSON", as
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       maxAge: 60 * 60 * 1000,
+      path: "/",
+    },
+  }]);
+});
+
+test("clears the HttpOnly login cookie when logging out", async () => {
+  const clearCookieCalls = [];
+  const response = {
+    body: undefined,
+    statusCode: undefined,
+    clearCookie: (name, options) => {
+      clearCookieCalls.push({ name, options });
+      return response;
+    },
+    status: (statusCode) => {
+      response.statusCode = statusCode;
+      return response;
+    },
+    json: (body) => {
+      response.body = body;
+      return response;
+    },
+  };
+
+  await logout({}, response, (error) => {
+    throw error;
+  });
+
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body, { message: "Logout successful" });
+  assert.deepEqual(clearCookieCalls, [{
+    name: "token",
+    options: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
       path: "/",
     },
   }]);

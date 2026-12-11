@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import ClosingSection from './components/ClosingSection.jsx'
 import EventSearchForm from './components/EventSearchForm.jsx'
 import HeroSection from './components/HeroSection.jsx'
@@ -84,6 +84,7 @@ const AdminRouteContent = ({ isLoading, onOpenAuth, user }) => {
 }
 
 const App = () => {
+  const navigate = useNavigate()
   const [isAuthOpen, setIsAuthOpen] = useState(false)
   const [isBookingOpen, setIsBookingOpen] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState(null)
@@ -91,10 +92,18 @@ const App = () => {
   const {
     authenticate,
     error: sessionError,
+    isLoggingOut,
     isLoading: isSessionLoading,
+    logout,
     retry: retrySession,
     user,
   } = useAuthSession()
+
+  const handleLogout = async () => {
+    if (await logout()) {
+      navigate('/', { replace: true })
+    }
+  }
 
   const handleBook = (event) => {
     if (!user) {
@@ -110,7 +119,9 @@ const App = () => {
     <div className="min-h-[100dvh] overflow-hidden bg-cream text-ink">
       <a className="skip-link" href="#main">Skip to content</a>
       <SiteHeader
+        isLoggingOut={isLoggingOut}
         isSessionLoading={isSessionLoading}
+        onLogout={handleLogout}
         onOpenAuth={() => setIsAuthOpen(true)}
         user={user}
       />

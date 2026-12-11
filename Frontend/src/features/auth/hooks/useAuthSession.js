@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getCurrentUser } from '../services/authService.js'
+import { getCurrentUser, logout } from '../services/authService.js'
 
 const useAuthSession = () => {
   const [user, setUser] = useState(null)
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
@@ -52,7 +53,22 @@ const useAuthSession = () => {
     setAttempt((current) => current + 1)
   }, [])
 
-  return { authenticate, error, isLoading, retry, user }
+  const signOut = useCallback(async () => {
+    setIsLoggingOut(true)
+    setError('')
+    try {
+      await logout()
+      setUser(null)
+      return true
+    } catch (requestError) {
+      setError(requestError.message || 'We could not sign you out.')
+      return false
+    } finally {
+      setIsLoggingOut(false)
+    }
+  }, [])
+
+  return { authenticate, error, isLoading, isLoggingOut, logout: signOut, retry, user }
 }
 
 export { useAuthSession }

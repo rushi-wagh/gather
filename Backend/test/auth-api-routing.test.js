@@ -55,3 +55,11 @@ test("requires authentication to restore the current user session", async () => 
 
   assert.equal(response.status, 401);
 });
+
+test("clears the cookie through the logout endpoint", async () => {
+  const response = await fetch(`${baseUrl}/api/auth/logout`, { method: "POST" });
+
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("set-cookie"), /token=;/);
+  assert.match((await response.json()).message, /logout successful/i);
+});

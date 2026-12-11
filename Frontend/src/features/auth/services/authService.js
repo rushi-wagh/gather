@@ -13,3 +13,8 @@ export const login = (credentials, options = {}) => apiRequest('/auth/login', {
   method: 'POST',
   ...options,
 })
+
+export const logout = (options = {}) => apiRequest('/auth/logout', {
+  method: 'POST',
+  ...options,
+})

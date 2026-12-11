@@ -28,4 +28,14 @@ export const register = asyncHandler(async (req, res) => {
   return new ApiResponse(201, "Registration successful", result).send(res);
 });
 
+export const logout = asyncHandler(async (_req, res) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+  return new ApiResponse(200, "Logout successful", { message: "Logout successful" }).send(res);
+});
+
 export const login = createLoginController(authService);

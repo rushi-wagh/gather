@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App.jsx'
@@ -39,7 +39,9 @@ describe('App routes', () => {
     useAuthSession.mockReturnValue({
       authenticate: vi.fn(),
       error: '',
+      isLoggingOut: false,
       isLoading: false,
+      logout: vi.fn().mockResolvedValue(true),
       retry: vi.fn(),
       user: { _id: 'admin-1', name: 'Riya', role: 'admin' },
     })
@@ -51,12 +53,18 @@ describe('App routes', () => {
 
     expect(await screen.findByRole('heading', { name: 'Event management' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Admin tools' })).toBeTruthy()
+    const logout = useAuthSession.mock.results[0].value.logout
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await waitFor(() => expect(logout).toHaveBeenCalledOnce())
+    expect(await screen.findByText('Make time for out there')).toBeTruthy()
     unmount()
 
     useAuthSession.mockReturnValue({
       authenticate: vi.fn(),
       error: '',
+      isLoggingOut: false,
       isLoading: false,
+      logout: vi.fn(),
       retry: vi.fn(),
       user: { _id: 'user-1', name: 'Riya', role: 'user' },
     })

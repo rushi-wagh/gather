@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getCurrentUser, login, register } from './authService.js'
+import { getCurrentUser, login, logout, register } from './authService.js'
 
 describe('auth service', () => {
   beforeEach(() => {
@@ -44,6 +44,15 @@ describe('auth service', () => {
     expect(fetch).toHaveBeenCalledWith('/api/auth/me', expect.objectContaining({
       credentials: 'include',
       method: 'GET',
+    }))
+  })
+
+  it('clears the current server session through the logout endpoint', async () => {
+    await logout()
+
+    expect(fetch).toHaveBeenCalledWith('/api/auth/logout', expect.objectContaining({
+      credentials: 'include',
+      method: 'POST',
     }))
   })
 })
