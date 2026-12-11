@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-This repository is being developed as the Incubyte Event Ticket Booking System TDD assessment. The current implementation is the Node.js/Express backend authentication foundation; event and booking APIs and the React frontend remain future work.
+This repository is being developed as the Incubyte Event Ticket Booking System TDD assessment. The backend provides authentication, event management/search, ticket booking, and cancellation APIs. The React frontend remains future work.
 
 ## Backend setup
 
@@ -20,22 +20,38 @@ Set `MONGODB_URI` in `Backend/.env` to your MongoDB database and `JWT_SECRET` to
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Start the API with `npm start` from `Backend`. It listens on port `3000` unless `PORT` is set. Authentication routes are `POST /api/auth/register` and `POST /api/auth/login`; event and booking URL namespaces require a valid Bearer token while their feature routes are developed.
+Start the API with `npm start` from `Backend`. It listens on port `3000` unless `PORT` is set.
+
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `POST /api/auth/register` | Public | Register a user |
+| `POST /api/auth/login` | Public | Log in and receive a Bearer token |
+| `GET /api/events` | Public | List upcoming, active events |
+| `GET /api/events/search` | Public | Search events by text, date, and price |
+| `POST /api/events` | Admin | Create an event |
+| `PUT /api/events/:id` | Admin | Update an event |
+| `DELETE /api/events/:id` | Admin | Soft-delete an event |
+| `POST /api/events/:id/add-seats` | Admin | Add available seats |
+| `POST /api/events/:id/book` | Authenticated user | Book tickets |
+| `GET /api/bookings/me` | Authenticated user | List personal bookings |
+| `POST /api/bookings/:id/cancel` | Booking owner | Cancel a booking before the event starts |
+
+Send protected requests with `Authorization: Bearer <token>`.
 
 ## Tests
 
-Run the isolated authentication tests from `Backend`:
+Run the database-free backend tests from `Backend`:
 
 ```powershell
-npm test -- test/auth-service.test.js test/auth-middleware.test.js test/auth-api-routing.test.js test/user-model.test.js
+npm test -- test/app-routes.test.js test/booking-service.test.js test/event-service.test.js test/ticket-quantity.test.js test/auth-service.test.js test/auth-middleware.test.js test/user-model.test.js
 ```
 
-Current authentication test report: 11 passed. The database-backed API tests require a separate `MONGODB_TEST_URI` whose database name contains `test`; the existing configured database does not meet that test safety check, so it was not used.
+The database-backed API tests require a separate `MONGODB_TEST_URI` whose database name contains `test`; do not run them against a non-test database.
 
 ## My AI Usage
 
-I used GitHub Copilot in VS Code (Copilot SDK) during this assessment. I asked it to inspect the existing repository and assessment requirements, identify the current implementation and uncommitted work, draft authentication tests before the service implementation, and help implement and validate registration, login, password hashing, JWT verification, and the initial Express wiring. AI-assisted commits include a Copilot co-author trailer.
+I used GitHub Copilot in VS Code (Copilot SDK) during this assessment. I asked it to inspect the existing repository and assessment requirements, identify the current implementation and uncommitted work, draft tests before implementation, and help implement and validate authentication, event management, event search, booking, cancellation, and Express controllers/routes. AI-assisted commits include a Copilot co-author trailer.
 
-AI assistance accelerated test-case drafting and implementation iteration, but it does not replace checking behavior or configuration. The work was validated with focused red/green tests, and the database integration suite was deliberately not run against a database that failed its test-database safety guard. I will review and understand each change before submission and be prepared to explain the design and AI contributions.
+AI assistance accelerated test-case drafting and implementation iteration, but it does not replace checking behavior or configuration. The work was validated with focused tests, and the database integration suite must only run against an isolated test database. I will review and understand each change before submission and be prepared to explain the design and AI contributions.
 
 The assessment also requires an unedited transcript of every AI session under `prompts/`. A full transcript export is not included in this repository yet; add the original Copilot session export before submission rather than using a summary.
