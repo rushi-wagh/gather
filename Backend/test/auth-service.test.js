@@ -25,7 +25,7 @@ function createService(userRepository = createUserRepository()) {
   return {
     service: createAuthService({
       userRepository,
-      jwtSecret: "test-secret-for-auth-service",
+      jwtSecret: "test-only-auth-service-secret-with-32-bytes-minimum",
     }),
     userRepository,
   };
@@ -54,7 +54,9 @@ test("rejects registration with missing or malformed credentials", async () => {
   for (const input of [
     { name: "", email: "person@example.com", password: "TestPassword123!" },
     { name: "Ticket User", email: "not-an-email", password: "TestPassword123!" },
+    { name: "Ticket User", email: `${"a".repeat(243)}@example.com`, password: "TestPassword123!" },
     { name: "Ticket User", email: "person@example.com", password: "" },
+    { name: "Ticket User", email: "person@example.com", password: "a".repeat(73) },
   ]) {
     await assert.rejects(service.register(input), { statusCode: 400 });
   }
@@ -72,6 +74,23 @@ test("rejects registration when the normalized email already exists", async () =
     name: "Second User",
     email: " PERSON@example.com ",
     password: "DifferentPassword123!",
+  }), { statusCode: 409 });
+});
+
+test("maps a concurrent unique-email conflict to a client conflict", async () => {
+  const userRepository = createUserRepository();
+  userRepository.create = async () => {
+    const error = new Error("Duplicate email");
+    error.code = 11000;
+    error.keyPattern = { email: 1 };
+    throw error;
+  };
+  const { service } = createService(userRepository);
+
+  await assert.rejects(service.register({
+    name: "Ticket User",
+    email: "person@example.com",
+    password: "TestPassword123!",
   }), { statusCode: 409 });
 });
 
@@ -109,4 +128,8 @@ test("rejects unknown accounts and incorrect passwords with the same status", as
     email: "person@example.com",
     password: "WrongPassword123!",
   }), { statusCode: 401 });
+  await assert.rejects(service.login({
+    email: "person@example.com",
+    password: "a".repeat(73),
+  }), { statusCode: 400 });
 });
