@@ -1,13 +1,13 @@
 import "dotenv/config";
-import mongoose from "mongoose";
 import app from "./app.js";
+import { connectDB } from "./utils/db.js";
 
-const { MONGODB_URI, PORT = "3000" } = process.env;
-if (!MONGODB_URI) {
-  throw new Error("MONGODB_URI must be configured before starting the API");
+const { PORT } = process.env;
+if (!PORT) {
+  throw new Error("PORT must be configured before starting the API");
 }
 
-await mongoose.connect(MONGODB_URI);
+await connectDB();
 app.listen(Number(PORT), () => {
-  console.log(`Event ticket booking API listening on port ${PORT}`);
+  console.log(`Server listening on port ${PORT}`);
 });
