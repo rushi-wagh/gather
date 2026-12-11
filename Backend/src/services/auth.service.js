@@ -62,7 +62,7 @@ export const createAuthService = ({ userRepository, jwtSecret }) => {
         user = await userRepository.create({
           name: normalizedName,
           email: normalizedEmail,
-          passwordHash,
+          password: passwordHash,
           role: "user",
         });
       } catch (error) {
@@ -84,7 +84,7 @@ export const createAuthService = ({ userRepository, jwtSecret }) => {
       }
 
       const user = await userRepository.findByEmail(normalizedEmail);
-      if (!user || !user.passwordHash || !(await bcrypt.compare(password, user.passwordHash))) {
+      if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
         throw new AuthenticationError("Invalid email or password", 401);
       }
 
