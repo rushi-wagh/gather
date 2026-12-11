@@ -1,3 +1,3 @@
-export function isValidTicketQuantity(value) {
-  return Number.isSafeInteger(value) && value >= 1;
-}
+export const isValidTicketQuantity = (value) => (
+  Number.isSafeInteger(value) && value >= 1
+);

@@ -16,7 +16,7 @@ const userIds = [];
 const eventIds = [];
 const bookingIds = [];
 
-export function setupApiTest() {
+export const setupApiTest = () => {
   before(async () => {
     const testUri = process.env.MONGODB_TEST_URI;
     assert.ok(testUri, "Set MONGODB_TEST_URI to an isolated Atlas test database");
@@ -64,7 +64,7 @@ export function setupApiTest() {
     await mongoose.disconnect();
   });
 
-  async function api(method, path, body, token) {
+  const api = async (method, path, body, token) => {
     const headers = {};
     if (body !== undefined) {
       headers["content-type"] = "application/json";
@@ -92,9 +92,9 @@ export function setupApiTest() {
     }
 
     return { status: response.status, body: responseBody };
-  }
+  };
 
-  async function createUser() {
+  const createUser = async () => {
     const suffix = randomUUID().replace(/-/g, "");
     const credentials = {
       name: "Ticket Test User",
@@ -112,9 +112,9 @@ export function setupApiTest() {
       token: login.body.token,
       user: login.body.user,
     };
-  }
+  };
 
-  async function createAdmin() {
+  const createAdmin = async () => {
     const admin = await createUser();
     await User.updateOne({ _id: admin.user._id }, { $set: { role: "admin" } });
 
@@ -122,9 +122,9 @@ export function setupApiTest() {
     assert.equal(login.status, 200, JSON.stringify(login.body));
 
     return { ...admin, token: login.body.token, user: login.body.user };
-  }
+  };
 
-  async function createEvent(adminToken, overrides) {
+  const createEvent = async (adminToken, overrides) => {
     const suffix = randomUUID().replace(/-/g, "");
     const payload = {
       eventCode: `EVT-${suffix}`,
@@ -139,7 +139,7 @@ export function setupApiTest() {
     const response = await api("POST", "/api/events", payload, adminToken);
     assert.equal(response.status, 201, JSON.stringify(response.body));
     return response.body.event;
-  }
+  };
 
   return {
     api,
@@ -148,8 +148,6 @@ export function setupApiTest() {
     createUser,
     getModels: () => ({ User, Event, Booking }),
   };
-}
+};
 
-export function uniqueValue(prefix) {
-  return `${prefix}-${randomUUID().replace(/-/g, "")}`;
-}
+export const uniqueValue = (prefix) => `${prefix}-${randomUUID().replace(/-/g, "")}`;

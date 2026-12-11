@@ -5,10 +5,10 @@ import { createAuthService } from "./services/auth.service.js";
 
 const jwtSecret = process.env.JWT_SECRET;
 const userRepository = {
-  findByEmail(email) {
+  findByEmail: (email) => {
     return User.findOne({ email }).select("+passwordHash");
   },
-  create(user) {
+  create: (user) => {
     return User.create(user);
   },
 };
@@ -18,11 +18,11 @@ const app = express();
 
 app.use(express.json({ limit: "10kb" }));
 
-function asyncRoute(handler) {
+const asyncRoute = (handler) => {
   return (req, res, next) => {
     Promise.resolve(handler(req, res, next)).catch(next);
   };
-}
+};
 
 app.post("/api/auth/register", asyncRoute(async (req, res) => {
   const result = await authService.register(req.body);

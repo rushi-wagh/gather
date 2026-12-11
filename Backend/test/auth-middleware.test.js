@@ -5,23 +5,21 @@ import { createAuthMiddleware } from "../src/middleware/auth.middleware.js";
 
 const jwtSecret = "test-only-auth-middleware-secret-with-32-bytes-minimum";
 
-function runMiddleware(authorization) {
+const runMiddleware = (authorization) => {
   const req = {
-    get(name) {
-      return name.toLowerCase() === "authorization" ? authorization : undefined;
-    },
+    get: (name) => name.toLowerCase() === "authorization" ? authorization : undefined,
   };
   const res = {
     statusCode: 200,
     body: undefined,
-    status(statusCode) {
-      this.statusCode = statusCode;
-      return this;
-    },
-    json(body) {
-      this.body = body;
-      return this;
-    },
+  };
+  res.status = (statusCode) => {
+    res.statusCode = statusCode;
+    return res;
+  };
+  res.json = (body) => {
+    res.body = body;
+    return res;
   };
   let nextCalled = false;
 
@@ -30,7 +28,7 @@ function runMiddleware(authorization) {
   });
 
   return { req, res, nextCalled };
-}
+};
 
 test("rejects missing and malformed bearer tokens", () => {
   const missing = runMiddleware(undefined);

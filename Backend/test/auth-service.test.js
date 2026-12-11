@@ -2,14 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createAuthService } from "../src/services/auth.service.js";
 
-function createUserRepository() {
+const createUserRepository = () => {
   const users = [];
 
   return {
-    async findByEmail(email) {
-      return users.find((user) => user.email === email) ?? null;
-    },
-    async create(user) {
+    findByEmail: async (email) => users.find((user) => user.email === email) ?? null,
+    create: async (user) => {
       const savedUser = {
         _id: String(users.length + 1),
         role: "user",
@@ -19,17 +17,15 @@ function createUserRepository() {
       return savedUser;
     },
   };
-}
+};
 
-function createService(userRepository = createUserRepository()) {
-  return {
-    service: createAuthService({
-      userRepository,
-      jwtSecret: "test-only-auth-service-secret-with-32-bytes-minimum",
-    }),
+const createService = (userRepository = createUserRepository()) => ({
+  service: createAuthService({
     userRepository,
-  };
-}
+    jwtSecret: "test-only-auth-service-secret-with-32-bytes-minimum",
+  }),
+  userRepository,
+});
 
 test("registers users with a normalized email and a hashed password", async () => {
   const { service, userRepository } = createService();

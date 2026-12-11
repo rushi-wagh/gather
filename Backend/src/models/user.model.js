@@ -28,7 +28,7 @@ const userSchema = new mongoose.Schema({
 }, {
   timestamps: true,
   toJSON: {
-    transform(_document, returned) {
+    transform: (_document, returned) => {
       delete returned.password;
       delete returned.__v;
       return returned;

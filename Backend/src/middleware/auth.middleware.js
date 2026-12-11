@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 
-export function createAuthMiddleware(jwtSecret) {
-  return function authenticateToken(req, res, next) {
+export const createAuthMiddleware = (jwtSecret) => {
+  return (req, res, next) => {
     const authorization = req.get("authorization");
     const match = typeof authorization === "string"
       ? /^Bearer\s+(\S+)$/i.exec(authorization)
@@ -21,4 +21,4 @@ export function createAuthMiddleware(jwtSecret) {
       return next(error);
     }
   };
-}
+};

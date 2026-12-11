@@ -14,25 +14,23 @@ export class AuthenticationError extends Error {
   }
 }
 
-function normalizeEmail(email) {
-  return typeof email === "string" ? email.trim().toLowerCase() : "";
-}
+const normalizeEmail = (email) => (
+  typeof email === "string" ? email.trim().toLowerCase() : ""
+);
 
-function toPublicUser(user) {
-  return {
-    _id: String(user._id),
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    createdAt: user.createdAt,
-  };
-}
+const toPublicUser = (user) => ({
+  _id: String(user._id),
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  createdAt: user.createdAt,
+});
 
-function isDuplicateEmailError(error) {
-  return error && error.code === 11000 && error.keyPattern?.email;
-}
+const isDuplicateEmailError = (error) => (
+  error && error.code === 11000 && error.keyPattern?.email
+);
 
-export function createAuthService({ userRepository, jwtSecret }) {
+export const createAuthService = ({ userRepository, jwtSecret }) => {
   if (!userRepository || typeof userRepository.findByEmail !== "function" ||
       typeof userRepository.create !== "function") {
     throw new TypeError("An auth user repository is required");
@@ -42,7 +40,7 @@ export function createAuthService({ userRepository, jwtSecret }) {
   }
 
   return {
-    async register({ name, email, password } = {}) {
+    register: async ({ name, email, password } = {}) => {
       const normalizedEmail = normalizeEmail(email);
       const normalizedName = typeof name === "string" ? name.trim() : "";
 
@@ -77,7 +75,7 @@ export function createAuthService({ userRepository, jwtSecret }) {
       return { user: toPublicUser(user) };
     },
 
-    async login({ email, password } = {}) {
+    login: async ({ email, password } = {}) => {
       const normalizedEmail = normalizeEmail(email);
       if (normalizedEmail.length > 254 || !EMAIL_PATTERN.test(normalizedEmail) ||
           typeof password !== "string" || !password ||
@@ -101,4 +99,4 @@ export function createAuthService({ userRepository, jwtSecret }) {
       return { token, user: toPublicUser(user) };
     },
   };
-}
+};

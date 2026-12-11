@@ -5,10 +5,10 @@ export class EventCodeConflictError extends Error {
   }
 }
 
-export async function createEvent(event, eventRepository) {
+export const createEvent = async (event, eventRepository) => {
   if (await eventRepository.existsByEventCode(event.eventCode)) {
     throw new EventCodeConflictError(event.eventCode);
   }
 
   return eventRepository.create(event);
-}
+};
