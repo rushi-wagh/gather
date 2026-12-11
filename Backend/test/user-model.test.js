@@ -6,13 +6,13 @@ test("normalizes email, defaults public users to the user role, and omits passwo
   const user = new User({
     name: "Ticket User",
     email: " Person@Example.com ",
-    passwordHash: "stored-hash",
+    password: "stored-hash",
   });
 
   const serializedUser = user.toJSON();
 
   assert.equal(user.email, "person@example.com");
   assert.equal(user.role, "user");
-  assert.equal(serializedUser.passwordHash, undefined);
-  assert.equal(User.schema.path("passwordHash").options.select, false);
+  assert.equal(serializedUser.password, undefined);
+  assert.equal(User.schema.path("password").options.select, false);
 });

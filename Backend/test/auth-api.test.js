@@ -17,9 +17,9 @@ test("registers a user without exposing or storing the raw password", async () =
   assert.equal(response.body.user.passwordHash, undefined);
 
   const { User } = getModels();
-  const savedUser = await User.findById(response.body.user._id).select("+passwordHash");
-  assert.ok(savedUser.passwordHash);
-  assert.notEqual(savedUser.passwordHash, credentials.password);
+  const savedUser = await User.findById(response.body.user._id).select("+password");
+  assert.ok(savedUser.password);
+  assert.notEqual(savedUser.password, credentials.password);
 });
 
 test("rejects invalid registration data", async () => {

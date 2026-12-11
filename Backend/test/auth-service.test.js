@@ -40,8 +40,10 @@ test("registers users with a normalized email and a hashed password", async () =
   assert.equal(result.user.name, "Ticket User");
   assert.equal(result.user.email, "person@example.com");
   assert.equal(result.user.role, "user");
+  assert.equal(result.user.password, undefined);
   assert.equal(result.user.passwordHash, undefined);
-  assert.notEqual(savedUser.passwordHash, "TestPassword123!");
+  assert.match(savedUser.password, /^\$2[aby]\$\d\d\$/);
+  assert.equal(savedUser.passwordHash, undefined);
 });
 
 test("rejects registration with missing or malformed credentials", async () => {
@@ -105,6 +107,7 @@ test("logs in valid credentials and returns a JWT without password data", async 
 
   assert.match(result.token, /^[^.]+\.[^.]+\.[^.]+$/);
   assert.equal(result.user.email, "person@example.com");
+  assert.equal(result.user.password, undefined);
   assert.equal(result.user.passwordHash, undefined);
 });
 
