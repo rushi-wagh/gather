@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from './Icon.jsx'
 
-const SiteHeader = ({ onOpenAuth, user }) => {
+const SiteHeader = ({ isSessionLoading, onOpenAuth, user }) => {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const closeMenu = () => setMenuOpen(false)
@@ -23,11 +23,14 @@ const SiteHeader = ({ onOpenAuth, user }) => {
           <Link className="nav-link" to="/#how-it-works">How it works</Link>
           <Link className="nav-link" to="/#about">Our story</Link>
           <Link className="nav-link" to="/bookings">My bookings</Link>
+          {user?.role === 'admin' && <Link className="nav-link" to="/admin">Admin tools</Link>}
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <span className="signed-in-label">Hi, {user.name}</span>
+          ) : isSessionLoading ? (
+            <span className="signed-in-label">Checking sign-in…</span>
           ) : (
             <button className="sign-in-link" onClick={onOpenAuth} type="button">Sign in</button>
           )}
@@ -52,7 +55,8 @@ const SiteHeader = ({ onOpenAuth, user }) => {
           <Link to="/#how-it-works" onClick={closeMenu}>How it works</Link>
           <Link to="/#about" onClick={closeMenu}>Our story</Link>
           <Link to="/bookings" onClick={closeMenu}>My bookings</Link>
-          {!user && (
+          {user?.role === 'admin' && <Link to="/admin" onClick={closeMenu}>Admin tools</Link>}
+          {!user && !isSessionLoading && (
             <button className="mobile-auth-link" onClick={() => { closeMenu(); onOpenAuth() }} type="button">
               Sign in or create an account
             </button>

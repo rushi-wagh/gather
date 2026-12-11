@@ -23,7 +23,7 @@ npm run dev
 
 Vite proxies `/api` requests to `http://localhost:8080` by default; set `API_PROXY_TARGET` in `Frontend/.env` if the backend listens elsewhere. The frontend uses the backend's HttpOnly login cookie and does not read or store the JWT in JavaScript. For production, route `/api` through a same-origin reverse proxy or configure an API origin with credentialed CORS.
 
-The frontend provides registration/login, live event discovery with name/category/date filters, ticket booking, and a My Bookings page with eligible cancellations. It uses the backend's HttpOnly cookie for protected requests. Create a production build with `npm run build` and run frontend tests with `npm test`.
+The frontend provides registration/login, cookie-session restoration after refresh, live event discovery with name/category/date filters, ticket booking, and a My Bookings page with eligible cancellations. Admin accounts also get event create/edit/delete and seat-management controls. Create a production build with `npm run build` and run frontend tests with `npm test`.
 
 ## Backend setup
 
@@ -49,6 +49,7 @@ Start the API with `npm start` from `Backend`. It listens on the configured `POR
 | --- | --- | --- |
 | `POST /api/auth/register` | Public | Register a user |
 | `POST /api/auth/login` | Public | Log in and receive an HttpOnly authentication cookie |
+| `GET /api/auth/me` | Authenticated user | Restore the current user from the HttpOnly cookie |
 | `GET /api/events` | Public | List upcoming, active events |
 | `GET /api/events/search` | Public | Search events by text, date, and price |
 | `POST /api/events` | Admin | Create an event |

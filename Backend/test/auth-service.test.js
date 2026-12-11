@@ -7,6 +7,7 @@ const createUserRepository = () => {
 
   return {
     findByEmail: async (email) => users.find((user) => user.email === email) ?? null,
+    findById: async (id) => users.find((user) => user._id === String(id)) ?? null,
     create: async (user) => {
       const savedUser = {
         _id: String(users.length + 1),
@@ -109,6 +110,32 @@ test("logs in valid credentials and returns a JWT without password data", async 
   assert.equal(result.user.email, "person@example.com");
   assert.equal(result.user.password, undefined);
   assert.equal(result.user.passwordHash, undefined);
+});
+
+test("restores a public user from the authenticated account id", async () => {
+  const { service } = createService();
+  await service.register({
+    name: "Ticket User",
+    email: "person@example.com",
+    password: "TestPassword123!",
+  });
+
+  const result = await service.getCurrentUser("1");
+
+  assert.deepEqual(result.user, {
+    _id: "1",
+    name: "Ticket User",
+    email: "person@example.com",
+    role: "user",
+    createdAt: undefined,
+  });
+  assert.equal(result.user.password, undefined);
+});
+
+test("rejects session restoration for a missing account", async () => {
+  const { service } = createService();
+
+  await assert.rejects(service.getCurrentUser("missing"), { statusCode: 401 });
 });
 
 test("rejects unknown accounts and incorrect passwords with the same status", async () => {

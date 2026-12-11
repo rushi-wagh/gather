@@ -32,6 +32,7 @@ const isDuplicateEmailError = (error) => (
 
 export const createAuthService = ({ userRepository, jwtSecret }) => {
   if (!userRepository || typeof userRepository.findByEmail !== "function" ||
+      typeof userRepository.findById !== "function" ||
       typeof userRepository.create !== "function") {
     throw new TypeError("An auth user repository is required");
   }
@@ -40,6 +41,14 @@ export const createAuthService = ({ userRepository, jwtSecret }) => {
   }
 
   return {
+    getCurrentUser: async (userId) => {
+      const user = await userRepository.findById(userId);
+      if (!user) {
+        throw new AuthenticationError("User not found", 401);
+      }
+      return { user: toPublicUser(user) };
+    },
+
     register: async ({ name, email, password } = {}) => {
       const normalizedEmail = normalizeEmail(email);
       const normalizedName = typeof name === "string" ? name.trim() : "";

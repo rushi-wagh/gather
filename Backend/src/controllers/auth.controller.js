@@ -1,6 +1,15 @@
 import { authService } from "../services/api-services.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+
+export const getCurrentUser = asyncHandler(async (req, res) => {
+  if (!req.auth?.sub) {
+    throw new ApiError(401, "User is required");
+  }
+  const result = await authService.getCurrentUser(req.auth.sub);
+  return new ApiResponse(200, "Current user fetched successfully", result).send(res);
+});
 
 export const createLoginController = (service) => asyncHandler(async (req, res) => {
   const { token, user } = await service.login(req.body);

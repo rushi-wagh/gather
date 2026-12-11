@@ -1,5 +1,7 @@
 import { apiRequest } from '../../../services/apiClient.js'
 
+export const getCurrentUser = (options = {}) => apiRequest('/auth/me', options)
+
 export const register = (credentials, options = {}) => apiRequest('/auth/register', {
   body: credentials,
   method: 'POST',

@@ -9,6 +9,8 @@ import SiteHeader from './components/SiteHeader.jsx'
 import AuthDialog from './features/auth/components/AuthDialog.jsx'
 import BookingDialog from './features/bookings/components/BookingDialog.jsx'
 import MyBookingsPage from './features/bookings/components/MyBookingsPage.jsx'
+import AdminEventsPage from './features/admin/components/AdminEventsPage.jsx'
+import { useAuthSession } from './features/auth/hooks/useAuthSession.js'
 import EventsSection from './features/events/components/EventsSection.jsx'
 import { useUpcomingEvents } from './features/events/hooks/useUpcomingEvents.js'
 
@@ -52,12 +54,47 @@ const HomePage = ({ onBook, refreshEventsKey }) => {
   )
 }
 
+const AdminRouteContent = ({ isLoading, onOpenAuth, user }) => {
+  if (isLoading) {
+    return (
+      <main className="mx-auto min-h-[65vh] max-w-[1320px] px-5 py-20 text-center sm:px-8" id="main" role="status">
+        Checking admin access…
+      </main>
+    )
+  }
+
+  if (user?.role !== 'admin') {
+    return (
+      <main className="mx-auto min-h-[65vh] max-w-[1320px] px-5 py-20 text-center sm:px-8" id="main">
+        <p className="section-eyebrow">GATHER ADMIN</p>
+        <h1 className="section-title mt-3">Admin tools</h1>
+        <p className="mx-auto mt-4 max-w-lg text-base leading-7 text-ink/65">
+          {user ? 'This area is available to admin accounts only.' : 'Sign in with an admin account to manage events.'}
+        </p>
+        {!user && (
+          <button className="button-primary mt-6" onClick={onOpenAuth} type="button">
+            Sign in
+          </button>
+        )}
+      </main>
+    )
+  }
+
+  return <AdminEventsPage />
+}
+
 const App = () => {
   const [isAuthOpen, setIsAuthOpen] = useState(false)
   const [isBookingOpen, setIsBookingOpen] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [refreshEventsKey, setRefreshEventsKey] = useState(0)
-  const [user, setUser] = useState(null)
+  const {
+    authenticate,
+    error: sessionError,
+    isLoading: isSessionLoading,
+    retry: retrySession,
+    user,
+  } = useAuthSession()
 
   const handleBook = (event) => {
     if (!user) {
@@ -72,7 +109,17 @@ const App = () => {
   return (
     <div className="min-h-[100dvh] overflow-hidden bg-cream text-ink">
       <a className="skip-link" href="#main">Skip to content</a>
-      <SiteHeader onOpenAuth={() => setIsAuthOpen(true)} user={user} />
+      <SiteHeader
+        isSessionLoading={isSessionLoading}
+        onOpenAuth={() => setIsAuthOpen(true)}
+        user={user}
+      />
+      {sessionError && (
+        <div className="session-error" role="alert">
+          <span>{sessionError}</span>
+          <button onClick={retrySession} type="button">Retry</button>
+        </div>
+      )}
       <Routes>
         <Route
           element={(
@@ -85,19 +132,28 @@ const App = () => {
         />
         <Route
           element={(
-            <MyBookingsPage
+            isSessionLoading
+              ? <main className="mx-auto min-h-[65vh] max-w-[1320px] px-5 py-20 text-center sm:px-8" id="main" role="status">Checking your sign-in…</main>
+              : <MyBookingsPage onOpenAuth={() => setIsAuthOpen(true)} user={user} />
+          )}
+          path="/bookings"
+        />
+        <Route
+          element={(
+            <AdminRouteContent
+              isLoading={isSessionLoading}
               onOpenAuth={() => setIsAuthOpen(true)}
               user={user}
             />
           )}
-          path="/bookings"
+          path="/admin"
         />
         <Route element={<Navigate replace to="/" />} path="*" />
       </Routes>
       <SiteFooter />
       <AuthDialog
         isOpen={isAuthOpen}
-        onAuthenticated={setUser}
+        onAuthenticated={authenticate}
         onClose={() => setIsAuthOpen(false)}
       />
       {isBookingOpen && selectedEvent && (

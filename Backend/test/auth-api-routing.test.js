@@ -46,7 +46,12 @@ test("protects event mutations and personal bookings", async () => {
       method: route.method,
       headers: { authorization: "Bearer invalid.token" },
     });
-
     assert.equal(response.status, 401);
   }
+});
+
+test("requires authentication to restore the current user session", async () => {
+  const response = await fetch(`${baseUrl}/api/auth/me`);
+
+  assert.equal(response.status, 401);
 });

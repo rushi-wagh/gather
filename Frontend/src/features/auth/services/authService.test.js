@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { login, register } from './authService.js'
+import { getCurrentUser, login, register } from './authService.js'
 
 describe('auth service', () => {
   beforeEach(() => {
@@ -35,6 +35,15 @@ describe('auth service', () => {
       body: JSON.stringify(credentials),
       credentials: 'include',
       method: 'POST',
+    }))
+  })
+
+  it('restores the authenticated user through the cookie-backed endpoint', async () => {
+    await getCurrentUser()
+
+    expect(fetch).toHaveBeenCalledWith('/api/auth/me', expect.objectContaining({
+      credentials: 'include',
+      method: 'GET',
     }))
   })
 })

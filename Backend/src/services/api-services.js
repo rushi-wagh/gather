@@ -9,6 +9,7 @@ import { createBookingRepository } from "../repositories/booking.repository.js";
 
 const userRepository = {
   findByEmail: (email) => User.findOne({ email }).select("+password"),
+  findById: (id) => User.findById(id),
   create: (user) => User.create(user),
 };
 
