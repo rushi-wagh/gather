@@ -641,6 +641,11 @@ button {
   padding-inline: 1.25rem;
 }
 
+.search-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
 .section-eyebrow {
   font-size: 0.72rem;
   font-weight: 700;

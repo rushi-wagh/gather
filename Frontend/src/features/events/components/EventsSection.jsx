@@ -5,9 +5,11 @@ const EventsSection = ({
   categories,
   error,
   events,
+  hasActiveFilters,
   isLoading,
   onBook,
   onCategoryChange,
+  onClearFilters,
   onRetry,
   selectedCategory,
 }) => {
@@ -83,11 +85,18 @@ const EventsSection = ({
           ))}
         </div>
       ) : events.length > 0 ? (
-        <div className="event-grid grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => (
-            <EventCard event={event} key={event._id} onBook={onBook} />
-          ))}
-        </div>
+        <>
+          {hasActiveFilters && (
+            <p aria-live="polite" className="mb-5 text-sm font-medium text-ink/65" role="status">
+              {events.length} {events.length === 1 ? 'event' : 'events'} found
+            </p>
+          )}
+          <div className="event-grid grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {events.map((event) => (
+              <EventCard event={event} key={event._id} onBook={onBook} />
+            ))}
+          </div>
+        </>
       ) : (
         <div
           aria-live="polite"
@@ -95,10 +104,19 @@ const EventsSection = ({
           role="status"
         >
           <span className="empty-icon"><Icon className="h-6 w-6" name="search" /></span>
-          <h3 className="mt-4 text-xl font-semibold">No events match just yet.</h3>
+          <h3 className="mt-4 text-xl font-semibold">
+            {hasActiveFilters ? 'No events match those filters.' : 'No events match just yet.'}
+          </h3>
           <p className="mt-2 text-sm text-ink/65">
-            Try another date or category, or check back soon for new plans.
+            {hasActiveFilters
+              ? 'Try another keyword or date, or clear your filters to see every upcoming event.'
+              : 'Try another date or category, or check back soon for new plans.'}
           </p>
+          {hasActiveFilters && (
+            <button className="button-secondary mt-5" onClick={onClearFilters} type="button">
+              Clear filters
+            </button>
+          )}
         </div>
       )}
 

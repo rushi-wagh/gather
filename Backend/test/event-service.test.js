@@ -62,3 +62,17 @@ test("rejects inverted event search ranges", async () => {
     { statusCode: 400 },
   );
 });
+
+test("trims and forwards the event search keyword", async () => {
+  let receivedFilters;
+  const eventService = createEventService({
+    search: async (filters) => {
+      receivedFilters = filters;
+      return [];
+    },
+  });
+
+  await eventService.search({ query: "  Main Hall  " });
+
+  assert.equal(receivedFilters.query, "Main Hall");
+});

@@ -8,7 +8,7 @@ const minimumEventDate = [
   String(today.getDate()).padStart(2, '0'),
 ].join('-')
 
-const EventSearchForm = ({ onSearch }) => {
+const EventSearchForm = ({ isSearching = false, onSearch }) => {
   const [query, setQuery] = useState('')
   const [date, setDate] = useState('')
 
@@ -22,11 +22,11 @@ const EventSearchForm = ({ onSearch }) => {
       <form className="glass-panel search-panel" onSubmit={handleSubmit}>
         <label className="search-field search-place">
           <span className="search-icon"><Icon className="h-5 w-5" name="search" /></span>
-          <span className="search-label">What are you in the mood for?</span>
+          <span className="search-label">Search events</span>
           <input
-            aria-label="Search by event name"
+            aria-label="Search by event, venue, or category"
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Event name"
+            placeholder="Event, venue, or category"
             type="search"
             value={query}
           />
@@ -43,9 +43,14 @@ const EventSearchForm = ({ onSearch }) => {
             value={date}
           />
         </label>
-        <button className="button-primary search-button" type="submit">
+        <button
+          aria-busy={isSearching}
+          className="button-primary search-button"
+          disabled={isSearching}
+          type="submit"
+        >
           <Icon className="h-5 w-5" name="search" />
-          <span>Find events</span>
+          <span>{isSearching ? 'Searching…' : 'Find events'}</span>
         </button>
       </form>
     </section>

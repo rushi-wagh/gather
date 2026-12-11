@@ -52,7 +52,7 @@ describe('App routes', () => {
     )
 
     expect(await screen.findByRole('heading', { name: 'Event management' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Admin tools' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Event studio' })).toBeTruthy()
     const logout = useAuthSession.mock.results[0].value.logout
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
     await waitFor(() => expect(logout).toHaveBeenCalledOnce())
@@ -76,5 +76,39 @@ describe('App routes', () => {
 
     expect(screen.getByText('This area is available to admin accounts only.')).toBeTruthy()
     expect(screen.queryByRole('heading', { name: 'Create an event' })).toBeNull()
+  })
+
+  it('submits homepage keywords and clears an empty filtered result', () => {
+    useAuthSession.mockReturnValue({
+      authenticate: vi.fn(),
+      error: '',
+      isLoggingOut: false,
+      isLoading: false,
+      logout: vi.fn(),
+      retry: vi.fn(),
+      user: null,
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    const searchInput = screen.getByRole('searchbox', {
+      name: 'Search by event, venue, or category',
+    })
+    fireEvent.change(searchInput, { target: { value: 'Main Hall' } })
+    fireEvent.submit(searchInput.closest('form'))
+
+    expect(useUpcomingEvents).toHaveBeenLastCalledWith({ date: '', query: 'Main Hall' })
+    expect(screen.getByRole('heading', { name: 'No events match those filters.' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+    expect(useUpcomingEvents).toHaveBeenLastCalledWith({})
+    expect(screen.getByRole('searchbox', {
+      name: 'Search by event, venue, or category',
+    }).value).toBe('')
   })
 })

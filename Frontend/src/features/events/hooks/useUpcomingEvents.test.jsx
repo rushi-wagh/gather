@@ -41,7 +41,7 @@ describe('useUpcomingEvents', () => {
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
 
     expect(fetch.mock.calls[1][0]).toContain('/api/events/search?')
-    expect(fetch.mock.calls[1][0]).toContain('name=Golden+Hour')
+    expect(fetch.mock.calls[1][0]).toContain('query=Golden+Hour')
   })
 
   it('supports retrying a failed event request', async () => {

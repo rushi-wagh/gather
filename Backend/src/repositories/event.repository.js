@@ -22,6 +22,13 @@ export const createEventRepository = (Event) => ({
       deletedAt: null,
     };
 
+    if (filters.query) {
+      const keyword = new RegExp(escapeRegex(filters.query), "i");
+      criteria.$or = ["name", "venue", "category"].map((field) => ({
+        [field]: keyword,
+      }));
+    }
+
     for (const field of ["name", "venue", "category"]) {
       if (filters[field]) {
         criteria[field] = new RegExp(escapeRegex(filters[field]), "i");

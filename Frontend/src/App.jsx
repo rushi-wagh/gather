@@ -16,8 +16,10 @@ import { useUpcomingEvents } from './features/events/hooks/useUpcomingEvents.js'
 
 const HomePage = ({ onBook, refreshEventsKey }) => {
   const [filters, setFilters] = useState({})
+  const [searchFormKey, setSearchFormKey] = useState(0)
   const [selectedCategory, setSelectedCategory] = useState('All events')
   const { categories, error, events, isLoading, retry } = useUpcomingEvents(filters)
+  const hasActiveFilters = Boolean(filters.category || filters.date || filters.query?.trim())
 
   useEffect(() => {
     if (refreshEventsKey > 0) {
@@ -34,17 +36,29 @@ const HomePage = ({ onBook, refreshEventsKey }) => {
     setFilters((current) => ({ ...current, category }))
   }
 
+  const clearFilters = () => {
+    setFilters({})
+    setSelectedCategory('All events')
+    setSearchFormKey((key) => key + 1)
+  }
+
   return (
     <main id="main">
       <HeroSection featuredEvent={events[0]} />
-      <EventSearchForm onSearch={handleSearch} />
+      <EventSearchForm
+        isSearching={isLoading && hasActiveFilters}
+        key={searchFormKey}
+        onSearch={handleSearch}
+      />
       <EventsSection
         categories={categories}
         error={error}
         events={events}
+        hasActiveFilters={hasActiveFilters}
         isLoading={isLoading}
         onBook={onBook}
         onCategoryChange={handleCategoryChange}
+        onClearFilters={clearFilters}
         onRetry={retry}
         selectedCategory={selectedCategory}
       />
@@ -67,7 +81,7 @@ const AdminRouteContent = ({ isLoading, onOpenAuth, user }) => {
     return (
       <main className="mx-auto min-h-[65vh] max-w-[1320px] px-5 py-20 text-center sm:px-8" id="main">
         <p className="section-eyebrow">GATHER ADMIN</p>
-        <h1 className="section-title mt-3">Admin tools</h1>
+        <h1 className="section-title mt-3">Event studio</h1>
         <p className="mx-auto mt-4 max-w-lg text-base leading-7 text-ink/65">
           {user ? 'This area is available to admin accounts only.' : 'Sign in with an admin account to manage events.'}
         </p>

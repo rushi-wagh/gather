@@ -150,6 +150,7 @@ export const createEventService = (eventRepository) => ({
       return value.trim();
     };
     const filters = {
+      query: parseText(query.query),
       name: parseText(query.name),
       venue: parseText(query.venue),
       category: parseText(query.category),
