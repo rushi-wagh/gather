@@ -1,6 +1,29 @@
 # Event Ticket Booking System
 
-This repository is being developed as the Incubyte Event Ticket Booking System TDD assessment. The backend provides authentication, event management/search, ticket booking, and cancellation APIs. The React frontend remains future work.
+This repository is being developed as the Incubyte Event Ticket Booking System TDD assessment. The backend provides authentication, event management/search, ticket booking, and cancellation APIs. The React frontend in `Frontend` is integrated with the authentication and upcoming-event APIs; booking and administration screens are the next implementation steps.
+
+## Frontend
+
+The frontend uses React, JavaScript, Vite, and Tailwind CSS. Start the backend and frontend in separate terminals. From the repository root, start the backend with:
+
+```powershell
+Set-Location Backend
+npm install
+npm run dev
+```
+
+In another terminal, start the frontend:
+
+```powershell
+Set-Location Frontend
+npm install
+Copy-Item .env.example .env
+npm run dev
+```
+
+Vite proxies `/api` requests to `http://localhost:8080` by default; set `API_PROXY_TARGET` in `Frontend/.env` if the backend listens elsewhere. The frontend uses the backend's HttpOnly login cookie and does not read or store the JWT in JavaScript. For production, route `/api` through a same-origin reverse proxy or configure an API origin with credentialed CORS.
+
+The frontend currently provides registration/login forms and upcoming event discovery, including the backend's name, category, and date search filters. Create a production build with `npm run build` and run frontend tests with `npm test`.
 
 ## Backend setup
 
