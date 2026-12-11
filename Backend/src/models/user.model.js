@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema({
     unique: true,
     maxlength: 254,
   },
-  passwordHash: {
+  password: {
     type: String,
     required: true,
     select: false,
@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema({
   timestamps: true,
   toJSON: {
     transform(_document, returned) {
-      delete returned.passwordHash;
+      delete returned.password;
       delete returned.__v;
       return returned;
     },
