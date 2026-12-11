@@ -1,0 +1,8 @@
+{
+  "name": "event-ticket-booking-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
