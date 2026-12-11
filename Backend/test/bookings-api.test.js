@@ -160,7 +160,9 @@ test("returns only the authenticated user's bookings, including cancelled histor
   assert.equal(cancellation.status, 200);
   assert.equal(history.status, 200);
   assert.ok(history.body.bookings.some((booking) => (
-    booking._id === firstBooking.body.booking._id && booking.status === "cancelled"
+    booking._id === firstBooking.body.booking._id
+    && booking.status === "cancelled"
+    && booking.eventId.name === firstEvent.name
   )));
   assert.ok(!history.body.bookings.some((booking) => (
     booking.userId === secondUser.user._id

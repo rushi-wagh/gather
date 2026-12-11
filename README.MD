@@ -23,7 +23,7 @@ npm run dev
 
 Vite proxies `/api` requests to `http://localhost:8080` by default; set `API_PROXY_TARGET` in `Frontend/.env` if the backend listens elsewhere. The frontend uses the backend's HttpOnly login cookie and does not read or store the JWT in JavaScript. For production, route `/api` through a same-origin reverse proxy or configure an API origin with credentialed CORS.
 
-The frontend currently provides registration/login forms and upcoming event discovery, including the backend's name, category, and date search filters. Create a production build with `npm run build` and run frontend tests with `npm test`.
+The frontend provides registration/login, live event discovery with name/category/date filters, ticket booking, and a My Bookings page with eligible cancellations. It uses the backend's HttpOnly cookie for protected requests. Create a production build with `npm run build` and run frontend tests with `npm test`.
 
 ## Backend setup
 
@@ -66,7 +66,7 @@ The login cookie is named `token`, is `HttpOnly` and `SameSite=Lax`, and is mark
 Run the database-free backend tests from `Backend`:
 
 ```powershell
-npm test -- test/db.test.js test/app-routes.test.js test/auth-api-routing.test.js test/auth-controller.test.js test/auth-middleware.test.js test/auth-service.test.js test/booking-service.test.js test/event-model.test.js test/event-service.test.js test/ticket-quantity.test.js test/user-model.test.js
+npm test -- test/db.test.js test/app-routes.test.js test/auth-api-routing.test.js test/auth-controller.test.js test/auth-middleware.test.js test/auth-service.test.js test/booking-service.test.js test/booking-repository.test.js test/event-model.test.js test/event-service.test.js test/ticket-quantity.test.js test/user-model.test.js
 ```
 
 The database-backed API tests require a separate `MONGODB_TEST_URI` whose database name contains `test`; do not run them against a non-test database.

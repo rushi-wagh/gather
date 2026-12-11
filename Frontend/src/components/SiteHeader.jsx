@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Icon from './Icon.jsx'
 
 const SiteHeader = ({ onOpenAuth, user }) => {
@@ -12,15 +13,16 @@ const SiteHeader = ({ onOpenAuth, user }) => {
         aria-label="Main navigation"
         className="mx-auto flex max-w-[1320px] items-center justify-between px-5 py-4 sm:px-8 lg:px-12"
       >
-        <a aria-label="Gather home" className="brand-mark" href="#top">
+        <Link aria-label="Gather home" className="brand-mark" to="/#top">
           <span className="brand-symbol"><Icon className="h-4 w-4" name="sparkle" /></span>
           <span>gather<span className="brand-period">.</span></span>
-        </a>
+        </Link>
 
-        <div className="hidden items-center gap-9 md:flex">
-          <a className="nav-link" href="#events">Explore events</a>
-          <a className="nav-link" href="#how-it-works">How it works</a>
-          <a className="nav-link" href="#about">Our story</a>
+        <div className="hidden items-center gap-4 md:flex lg:gap-9">
+          <Link className="nav-link" to="/#events">Explore events</Link>
+          <Link className="nav-link" to="/#how-it-works">How it works</Link>
+          <Link className="nav-link" to="/#about">Our story</Link>
+          <Link className="nav-link" to="/bookings">My bookings</Link>
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -29,9 +31,9 @@ const SiteHeader = ({ onOpenAuth, user }) => {
           ) : (
             <button className="sign-in-link" onClick={onOpenAuth} type="button">Sign in</button>
           )}
-          <a className="button-primary nav-cta" href="#events">
+          <Link className="button-primary nav-cta" to="/#events">
             Find your thing <Icon className="h-4 w-4" name="arrow" />
-          </a>
+          </Link>
         </div>
 
         <button
@@ -46,9 +48,10 @@ const SiteHeader = ({ onOpenAuth, user }) => {
       </nav>
       {menuOpen && (
         <div className="mobile-menu glass-panel md:hidden">
-          <a href="#events" onClick={closeMenu}>Explore events</a>
-          <a href="#how-it-works" onClick={closeMenu}>How it works</a>
-          <a href="#about" onClick={closeMenu}>Our story</a>
+          <Link to="/#events" onClick={closeMenu}>Explore events</Link>
+          <Link to="/#how-it-works" onClick={closeMenu}>How it works</Link>
+          <Link to="/#about" onClick={closeMenu}>Our story</Link>
+          <Link to="/bookings" onClick={closeMenu}>My bookings</Link>
           {!user && (
             <button className="mobile-auth-link" onClick={() => { closeMenu(); onOpenAuth() }} type="button">
               Sign in or create an account

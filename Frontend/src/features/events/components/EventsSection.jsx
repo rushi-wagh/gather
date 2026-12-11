@@ -6,6 +6,7 @@ const EventsSection = ({
   error,
   events,
   isLoading,
+  onBook,
   onCategoryChange,
   onRetry,
   selectedCategory,
@@ -83,7 +84,9 @@ const EventsSection = ({
         </div>
       ) : events.length > 0 ? (
         <div className="event-grid grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => <EventCard event={event} key={event._id} />)}
+          {events.map((event) => (
+            <EventCard event={event} key={event._id} onBook={onBook} />
+          ))}
         </div>
       ) : (
         <div
