@@ -70,7 +70,11 @@ export const setupApiTest = () => {
       headers["content-type"] = "application/json";
     }
     if (token) {
-      headers.authorization = `Bearer ${token}`;
+      if (token.startsWith("token=")) {
+        headers.cookie = token;
+      } else {
+        headers.authorization = `Bearer ${token}`;
+      }
     }
 
     const response = await fetch(`${baseUrl}${path}`, {
@@ -91,7 +95,13 @@ export const setupApiTest = () => {
       bookingIds.push(responseBody.booking._id);
     }
 
-    return { status: response.status, body: responseBody };
+    const setCookie = response.headers.get("set-cookie");
+    return {
+      status: response.status,
+      body: responseBody,
+      cookie: setCookie?.split(";", 1)[0],
+      setCookie,
+    };
   };
 
   const createUser = async () => {
@@ -109,7 +119,7 @@ export const setupApiTest = () => {
 
     return {
       ...credentials,
-      token: login.body.token,
+      token: login.cookie,
       user: login.body.user,
     };
   };

@@ -61,7 +61,7 @@ test("does not allow public registration to assign the admin role", async () => 
   }
 });
 
-test("logs in valid credentials and returns a token", async () => {
+test("logs in valid credentials and sets an HttpOnly token cookie", async () => {
   const user = await createUser();
   const response = await api("POST", "/api/auth/login", {
     email: user.email,
@@ -69,8 +69,10 @@ test("logs in valid credentials and returns a token", async () => {
   });
 
   assert.equal(response.status, 200);
-  assert.equal(typeof response.body.token, "string");
-  assert.ok(response.body.token.length > 0);
+  assert.equal(response.body.token, undefined);
+  assert.match(response.cookie, /^token=.+$/);
+  assert.match(response.setCookie, /HttpOnly/i);
+  assert.match(response.setCookie, /SameSite=Lax/i);
 });
 
 test("rejects an incorrect password", async () => {
@@ -95,7 +97,10 @@ test("rejects login for an unknown account", async () => {
 test("requires a valid token to read personal bookings", async () => {
   const missingToken = await api("GET", "/api/bookings/me");
   const invalidToken = await api("GET", "/api/bookings/me", undefined, "invalid.token");
+  const user = await createUser();
+  const validCookie = await api("GET", "/api/bookings/me", undefined, user.token);
 
   assert.equal(missingToken.status, 401);
   assert.equal(invalidToken.status, 401);
+  assert.equal(validCookie.status, 200);
 });
