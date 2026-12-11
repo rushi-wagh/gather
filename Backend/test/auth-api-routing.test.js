@@ -35,9 +35,15 @@ test("rejects invalid registration input with a client error", async () => {
   assert.match((await response.json()).message, /name, email, and password/i);
 });
 
-test("protects event and booking API namespaces", async () => {
-  for (const path of ["/api/events", "/api/bookings/me"]) {
-    const response = await fetch(`${baseUrl}${path}`, {
+test("protects event mutations and personal bookings", async () => {
+  const protectedRoutes = [
+    { method: "POST", path: "/api/events" },
+    { method: "GET", path: "/api/bookings/me" },
+  ];
+
+  for (const route of protectedRoutes) {
+    const response = await fetch(`${baseUrl}${route.path}`, {
+      method: route.method,
       headers: { authorization: "Bearer invalid.token" },
     });
 

@@ -6,13 +6,14 @@ export const createAuthMiddleware = (jwtSecret) => {
     const match = typeof authorization === "string"
       ? /^Bearer\s+(\S+)$/i.exec(authorization)
       : null;
+    const token = match ? match[1] : req.cookies?.token;
 
-    if (!match) {
+    if (typeof token !== "string" || !token) {
       return res.status(401).json({ message: "Authentication required" });
     }
 
     try {
-      req.auth = jwt.verify(match[1], jwtSecret, { algorithms: ["HS256"] });
+      req.auth = jwt.verify(token, jwtSecret, { algorithms: ["HS256"] });
       return next();
     } catch (error) {
       if (error instanceof jwt.JsonWebTokenError) {

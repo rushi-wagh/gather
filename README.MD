@@ -14,18 +14,18 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Set `MONGODB_URI` in `Backend/.env` to your MongoDB database and `JWT_SECRET` to a randomly generated value of at least 32 bytes. One way to generate a secret is:
+Set `MONGODB_URI` in `Backend/.env` to your MongoDB database, `JWT_SECRET` to a randomly generated value of at least 32 bytes, and `PORT` to an available port. One way to generate a secret is:
 
 ```powershell
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Start the API with `npm start` from `Backend`. It listens on port `3000` unless `PORT` is set.
+Start the API with `npm start` from `Backend`. It listens on the configured `PORT`.
 
 | Route | Access | Purpose |
 | --- | --- | --- |
 | `POST /api/auth/register` | Public | Register a user |
-| `POST /api/auth/login` | Public | Log in and receive a Bearer token |
+| `POST /api/auth/login` | Public | Log in and receive an HttpOnly authentication cookie |
 | `GET /api/events` | Public | List upcoming, active events |
 | `GET /api/events/search` | Public | Search events by text, date, and price |
 | `POST /api/events` | Admin | Create an event |
@@ -36,14 +36,14 @@ Start the API with `npm start` from `Backend`. It listens on port `3000` unless 
 | `GET /api/bookings/me` | Authenticated user | List personal bookings |
 | `POST /api/bookings/:id/cancel` | Booking owner | Cancel a booking before the event starts |
 
-Send protected requests with `Authorization: Bearer <token>`.
+The login cookie is named `token`, is `HttpOnly` and `SameSite=Lax`, and is marked `Secure` in production. Protected routes also accept `Authorization: Bearer <token>` for non-browser clients.
 
 ## Tests
 
 Run the database-free backend tests from `Backend`:
 
 ```powershell
-npm test -- test/app-routes.test.js test/booking-service.test.js test/event-service.test.js test/ticket-quantity.test.js test/auth-service.test.js test/auth-middleware.test.js test/user-model.test.js
+npm test -- test/db.test.js test/app-routes.test.js test/auth-api-routing.test.js test/auth-controller.test.js test/auth-middleware.test.js test/auth-service.test.js test/booking-service.test.js test/event-model.test.js test/event-service.test.js test/ticket-quantity.test.js test/user-model.test.js
 ```
 
 The database-backed API tests require a separate `MONGODB_TEST_URI` whose database name contains `test`; do not run them against a non-test database.
