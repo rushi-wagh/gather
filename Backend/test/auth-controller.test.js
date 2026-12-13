@@ -85,3 +85,41 @@ test("clears the HttpOnly login cookie when logging out", async () => {
     },
   }]);
 });
+
+test("uses cross-site secure cookies when configured for a production deployment", async () => {
+  const previousEnvironment = {
+    cookieSameSite: process.env.COOKIE_SAME_SITE,
+    nodeEnv: process.env.NODE_ENV,
+  };
+  process.env.COOKIE_SAME_SITE = "none";
+  process.env.NODE_ENV = "production";
+
+  const response = {
+    cookie: (_name, _value, options) => {
+      assert.equal(options.sameSite, "none");
+      assert.equal(options.secure, true);
+      return response;
+    },
+    status: () => response,
+    json: () => response,
+  };
+
+  try {
+    await createLoginController({
+      login: async () => ({ token: "signed.jwt.token", user: { _id: "user-1" } }),
+    })({ body: {} }, response, (error) => {
+      throw error;
+    });
+  } finally {
+    if (previousEnvironment.cookieSameSite === undefined) {
+      delete process.env.COOKIE_SAME_SITE;
+    } else {
+      process.env.COOKIE_SAME_SITE = previousEnvironment.cookieSameSite;
+    }
+    if (previousEnvironment.nodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = previousEnvironment.nodeEnv;
+    }
+  }
+});

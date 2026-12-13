@@ -3,6 +3,13 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 
+const authCookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: (process.env.COOKIE_SAME_SITE || "lax").toLowerCase(),
+  path: "/",
+});
+
 export const getCurrentUser = asyncHandler(async (req, res) => {
   if (!req.auth?.sub) {
     throw new ApiError(401, "User is required");
@@ -14,11 +21,8 @@ export const getCurrentUser = asyncHandler(async (req, res) => {
 export const createLoginController = (service) => asyncHandler(async (req, res) => {
   const { token, user } = await service.login(req.body);
   res.cookie("token", token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    ...authCookieOptions(),
     maxAge: 60 * 60 * 1000,
-    path: "/",
   });
   return new ApiResponse(200, "Login successful", { user }).send(res);
 });
@@ -29,12 +33,7 @@ export const register = asyncHandler(async (req, res) => {
 });
 
 export const logout = asyncHandler(async (_req, res) => {
-  res.clearCookie("token", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-  });
+  res.clearCookie("token", authCookieOptions());
   return new ApiResponse(200, "Logout successful", { message: "Logout successful" }).send(res);
 });
 

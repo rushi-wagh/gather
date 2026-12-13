@@ -8,6 +8,7 @@ const jwtSecret = "test-only-app-routes-secret-with-32-bytes";
 
 before(async () => {
   process.env.JWT_SECRET = jwtSecret;
+  process.env.CORS_ORIGIN = "https://frontend.example.test";
   const { default: app } = await import("../src/app.js");
   server = app.listen(0);
   await new Promise((resolve, reject) => {
@@ -23,6 +24,23 @@ after(async () => {
       server.close((error) => error ? reject(error) : resolve());
     });
   }
+});
+
+test("allows credentialed CORS only from configured frontend origins", async () => {
+  const allowedResponse = await fetch(`${baseUrl}/cors-test`, {
+    headers: { origin: "https://frontend.example.test" },
+  });
+  const blockedResponse = await fetch(`${baseUrl}/cors-test`, {
+    method: "OPTIONS",
+    headers: {
+      origin: "https://other.example.test",
+      "access-control-request-method": "GET",
+    },
+  });
+
+  assert.equal(allowedResponse.headers.get("access-control-allow-origin"), "https://frontend.example.test");
+  assert.equal(allowedResponse.headers.get("access-control-allow-credentials"), "true");
+  assert.equal(blockedResponse.status, 403);
 });
 
 test("event search is public and rejects invalid filters", async () => {

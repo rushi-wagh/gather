@@ -1,4 +1,4 @@
-const CURRENCY = import.meta.env.VITE_CURRENCY || 'USD'
+const CURRENCY = import.meta.env.VITE_CURRENCY || 'INR'
 
 export const formatEventDate = (startsAt) => new Intl.DateTimeFormat(undefined, {
   weekday: 'short',
@@ -16,7 +16,7 @@ export const formatTicketPrice = (price) => {
     return 'Free'
   }
 
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat('en-IN', {
     currency: CURRENCY,
     maximumFractionDigits: 2,
     style: 'currency',

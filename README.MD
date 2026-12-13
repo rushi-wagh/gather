@@ -60,7 +60,24 @@ Start the API with `npm start` from `Backend`. It listens on the configured `POR
 | `GET /api/bookings/me` | Authenticated user | List personal bookings |
 | `POST /api/bookings/:id/cancel` | Booking owner | Cancel a booking before the event starts |
 
-The login cookie is named `token`, is `HttpOnly` and `SameSite=Lax`, and is marked `Secure` in production. Protected routes also accept `Authorization: Bearer <token>` for non-browser clients.
+The login cookie is named `token`, is `HttpOnly`, and is marked `Secure` in production. Its `SameSite` policy is configurable for deployment. Protected routes also accept `Authorization: Bearer <token>` for non-browser clients.
+
+## Deployment
+
+Deploy `Frontend` as a static Vite site and `Backend` as a Node.js service. The frontend includes SPA rewrites for Vercel (`vercel.json`) and Netlify (`public/_redirects`) so refreshing `/bookings` or `/admin` returns the React app instead of a host 404. For other static hosts, configure a fallback from unknown paths to `/index.html`.
+
+Configure these backend environment variables in the hosting provider (do not commit `.env` files):
+
+| Variable | Required value |
+| --- | --- |
+| `MONGODB_URI` | Production MongoDB connection string; allowlist the backend host in MongoDB network access. |
+| `JWT_SECRET` | A randomly generated secret of at least 32 bytes. |
+| `NODE_ENV` | `production`. |
+| `PORT` | Use the port supplied by the hosting provider. |
+| `CORS_ORIGIN` | Exact frontend origin(s), comma-separated when using multiple origins; do not include paths. |
+| `COOKIE_SAME_SITE` | `lax` when frontend and API are same-site; `none` for cross-site deployments (requires HTTPS). |
+
+Set `VITE_API_BASE_URL` in the frontend build environment to `/api` when a same-origin proxy is configured, or to the deployed API's `/api` URL when frontend and backend have separate origins. Ticket prices default to Indian rupees (`INR`); set `VITE_CURRENCY` in the frontend build environment to override it. For cross-origin cookies, the frontend must use HTTPS and send credentialed requests (already enabled in the API client). Prefer a same-origin proxy where possible because some browsers restrict third-party cookies.
 
 ## Tests
 
@@ -85,4 +102,4 @@ The `prompts/` directory contains the persisted Copilot SDK `events.jsonl` histo
 - `pasted-text-analysis.jsonl` — initial assessment and repository analysis.
 - `event-ticket-booking-tdd-analysis.jsonl` — implementation, testing, and submission work.
 
-These are raw JSONL session-event logs, including recorded conversation and tool activity; they are not summaries. Local filesystem paths and Gmail addresses were redacted for privacy, as permitted by the assessment instructions. No other history content was intentionally edited. The logs were copied from the local Copilot session store because no dedicated full-transcript export tool was available.
+These are raw JSONL session-event logs, including recorded conversation and tool activity; they are not summaries. Local filesystem paths and Gmail addresses were redacted for privacy, as permitted by the assessment instructions.
